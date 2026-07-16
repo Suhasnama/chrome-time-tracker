@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="stylesheet" href="dashboard.css" />
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1>Time Tracker — Dashboard</h1>
+        <div id="total-today-box">
+          Today: <strong id="total-today">0s</strong>
+        </div>
+      </header>
+
+      <section>
+        <h2>Today by site</h2>
+        <div id="today-chart" class="chart"></div>
+      </section>
+
+      <section>
+        <h2>Last 14 days</h2>
+        <div id="week-chart" class="chart"></div>
+      </section>
+
+      <section>
+        <h2>Top sites (all time)</h2>
+        <div id="top-chart" class="chart"></div>
+      </section>
+    </main>
+    <script type="module" src="dashboard.js"></script>
+  </body>
+</html>
