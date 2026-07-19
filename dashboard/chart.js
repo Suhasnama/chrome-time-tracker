@@ -1,6 +1,9 @@
 // Minimal dependency-free SVG bar-chart renderer.
-// data: [{ label: string, value: number, displayValue?: string, color?: string }]
-// options: { width, labelW, valueW, barH, gap, emptyText }
+// data: [{ label: string, value: number, displayValue?: string, color?: string, id?: any }]
+// options: { width, labelW, valueW, barH, gap, emptyText, onSelect? }
+//   onSelect(id) — when provided, bars become clickable (cursor pointer) and
+//   each bar's rect+label calls onSelect(d.id) on click. `id` defaults to the
+//   item's index when omitted.
 
 export function renderBarChart(container, data, options = {}) {
   container.replaceChildren();
@@ -12,6 +15,8 @@ export function renderBarChart(container, data, options = {}) {
     container.append(p);
     return;
   }
+
+  const onSelect = typeof options.onSelect === "function" ? options.onSelect : null;
 
   const width = options.width || 680;
   const labelW = options.labelW || 150;
@@ -27,10 +32,12 @@ export function renderBarChart(container, data, options = {}) {
   svg.setAttribute("width", width);
   svg.setAttribute("height", height);
   svg.setAttribute("class", "bar-chart");
+  if (onSelect) svg.style.cursor = "pointer";
 
   data.forEach((d, i) => {
     const y = i * (barH + gap);
     const w = Math.max(1, (d.value / max) * chartW);
+    const id = d.id != null ? d.id : i;
 
     const label = document.createElementNS(NS, "text");
     label.setAttribute("x", 0);
@@ -51,6 +58,14 @@ export function renderBarChart(container, data, options = {}) {
     val.setAttribute("y", y + barH / 2 + 4);
     val.setAttribute("class", "bar-value");
     val.textContent = d.displayValue != null ? d.displayValue : String(d.value);
+
+    if (onSelect) {
+      const handler = () => onSelect(id);
+      rect.style.cursor = "pointer";
+      rect.addEventListener("click", handler);
+      label.style.cursor = "pointer";
+      label.addEventListener("click", handler);
+    }
 
     svg.append(label, rect, val);
   });

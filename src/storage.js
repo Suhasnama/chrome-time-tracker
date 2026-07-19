@@ -75,11 +75,18 @@ export function flushCurrent(state, now) {
     return;
   }
   const dayKey = getDayKey(new Date(cur.startedAt));
-  if (!state.days[dayKey]) state.days[dayKey] = { domains: {}, total: 0 };
+  if (!state.days[dayKey]) state.days[dayKey] = { domains: {}, total: 0, sessions: [] };
   const day = state.days[dayKey];
   day.domains[cur.domain] = (day.domains[cur.domain] || 0) + elapsedSec;
   day.total += elapsedSec;
+  day.sessions.push({ domain: cur.domain, start: cur.startedAt, end: now });
   state.current = null;
+}
+
+// Sessions for a day (old data without a `sessions` array yields []).
+export function getSessionsForDay(state, dayKey) {
+  const day = state.days[dayKey];
+  return day && Array.isArray(day.sessions) ? day.sessions : [];
 }
 
 // Begin a new session for `domain` (or clear it if domain is null).

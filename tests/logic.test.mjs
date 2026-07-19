@@ -1,7 +1,7 @@
 // Logic tests for the shared storage/aggregation module.
 // Run with: node tests/logic.test.mjs
 // (storage.js only touches chrome.* inside loadState/saveState, which we don't call here.)
-import { getDomain, getDayKey, humanize, flushCurrent, startSession, todayBreakdown, lastNDays, topDomainsAllTime, defaultState } from "../src/storage.js";
+import { getDomain, getDayKey, humanize, flushCurrent, startSession, todayBreakdown, lastNDays, topDomainsAllTime, getSessionsForDay, defaultState } from "../src/storage.js";
 
 let pass = 0, fail = 0;
 function eq(name, got, want) {
@@ -44,6 +44,29 @@ startSession(s3, "b.com", 8000); flushCurrent(s3, 9000);
 eq("accum a", s3.days[getDayKey(new Date(1000))].domains["a.com"], 5);
 eq("accum b", s3.days[getDayKey(new Date(1000))].domains["b.com"], 1);
 eq("accum total", s3.days[getDayKey(new Date(1000))].total, 6);
+
+// sessions recorded by flushCurrent
+const s7 = defaultState();
+startSession(s7, "github.com", 1000000);
+flushCurrent(s7, 1000000 + 5000);
+eq(
+  "session pushed",
+  getSessionsForDay(s7, getDayKey(new Date(1000000))),
+  [{ domain: "github.com", start: 1000000, end: 1005000 }]
+);
+
+const s8 = defaultState();
+startSession(s8, "a.com", 1000); flushCurrent(s8, 4000);
+startSession(s8, "b.com", 5000); flushCurrent(s8, 9000);
+eq("sessions accumulate", getSessionsForDay(s8, getDayKey(new Date(1000))).length, 2);
+
+const sNegDay = getDayKey(new Date(2000000));
+const s9 = defaultState();
+startSession(s9, "x.com", 2000000);
+flushCurrent(s9, 1999000); // negative elapsed -> no push, no day
+eq("session neg no push", getSessionsForDay(s9, sNegDay).length, 0);
+
+eq("getSessionsForDay missing", getSessionsForDay(s8, "2099-01-01"), []);
 
 // todayBreakdown
 const s4 = defaultState();

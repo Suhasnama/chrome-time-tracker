@@ -22,19 +22,24 @@ A Chrome extension (Manifest V3) that tracks which sites the user visits and how
 **Data model** (`chrome.storage.local`):
 ```js
 { version, settings: { idleThresholdSec }, current: { domain, startedAt } | null,
-  days: { "YYYY-MM-DD": { domains: { domain: seconds }, total } } }
+  days: { "YYYY-MM-DD": { domains: { domain: seconds }, total,
+           sessions: [{ domain, start, end }] } } }
 ```
+- `sessions` (ms timestamps, recorded by `flushCurrent`, read via `getSessionsForDay`) power the per-day timeline; the popup and aggregate charts still read only `domains`/`total`.
 - Day keys are **local** dates, not UTC.
 - `domain` is the URL `hostname`; non-http(s) schemes (chrome://, about:blank, file://) are skipped.
 - `current` is the in-progress session; it is null whenever tracking is paused.
+- Older day objects without a `sessions` array are treated as `[]` (backward compatible).
 
 **Charts are hand-rolled SVG** (`dashboard/chart.js`) — no charting library, by design (extensions can't reliably use CDNs).
+
+**The dashboard has a clickable day → timeline view.** Clicking a day bar in the "Last 14 days" chart calls `showTimeline(dayKey)` (`dashboard/dashboard.js`), which renders a 24h horizontal track of per-session segments (position = start, width = duration) plus a legend, and — for *today* — a live segment for the currently-open site. `renderBarChart` (`dashboard/chart.js`) takes an optional `onSelect(id)` to enable this; the other two charts don't pass it.
 
 ## Verification
 
 No test framework or linter is configured. Use:
 
-- **Logic tests** (pure functions in `storage.js`): `node tests/logic.test.mjs` — also proves `storage.js` parses as ESM.
+- **Logic tests** (pure functions in `storage.js`): `node tests/logic.test.mjs` — proves `storage.js` parses as ESM and covers flush/aggregation **plus per-session recording** (the timeline data).
 - **Syntax-check a single module** (they use `import`, so parse as ESM): `cp src/background.js /tmp/b.mjs && node --check /tmp/b.mjs`. Apply to `popup/popup.js`, `dashboard/dashboard.js`, `dashboard/chart.js` similarly.
 - **Browser behavior is NOT verifiable from this environment.** Manually load unpacked in `chrome://extensions`, then: browse + switch tabs/windows → time accrues to correct domains; to test idle pausing quickly, temporarily lower `idleThresholdSec` in `src/storage.js` to ~10 and reload; open the popup's **Dashboard** button → charts render; reload the extension mid-session → no crash and counts stay consistent (proves the `onSuspend` flush).
 
