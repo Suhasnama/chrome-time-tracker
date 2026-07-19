@@ -156,12 +156,19 @@ async function render() {
   const days = lastNDays(state, 14);
   renderBarChart(
     weekContainer,
-    days.map((d) => ({
-      label: formatDay(d.date),
-      value: d.total,
-      displayValue: humanize(d.total),
-      id: d.key,
-    })),
+    days.map((d) => {
+      const dayObj = state.days[d.key];
+      const hasSessions = !!(dayObj && dayObj.sessions && dayObj.sessions.length > 0);
+      // Today with an in-progress session also yields a timeline (live segment).
+      const hasLive = d.key === getDayKey() && !!state.current;
+      return {
+        label: formatDay(d.date),
+        value: d.total,
+        displayValue: humanize(d.total),
+        id: d.key,
+        hasTimeline: hasSessions || hasLive,
+      };
+    }),
     { emptyText: "No history yet.", onSelect: (key) => showTimeline(key) }
   );
 

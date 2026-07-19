@@ -67,6 +67,28 @@ h2 {
   font-variant-numeric: tabular-nums;
 }
 
+/* Clickable rows (day bars) get a clock icon + hover affordance. */
+.bar-chart .clickable-row {
+  cursor: pointer;
+}
+
+.bar-chart .click-icon {
+  stroke: #9aa4ad;
+  transition: stroke 0.12s ease;
+}
+
+.bar-chart .clickable-row:hover .click-icon {
+  stroke: #3b82f6;
+}
+
+.bar-chart .clickable-row:hover .bar-value {
+  fill: #3b82f6;
+}
+
+.bar-chart .clickable-row:hover .bar-rect {
+  opacity: 0.82;
+}
+
 .chart-empty {
   color: #8c959f;
   font-size: 13px;
