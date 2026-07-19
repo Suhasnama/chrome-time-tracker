@@ -37,6 +37,32 @@ h1 {
   background: #eef1f4;
 }
 
+.view-toggle {
+  display: inline-flex;
+  border: 1px solid #d0d7de;
+  border-radius: 6px;
+  overflow: hidden;
+  margin-bottom: 10px;
+}
+
+.view-toggle button {
+  border: none;
+  background: #fff;
+  padding: 3px 12px;
+  font-size: 12px;
+  cursor: pointer;
+  color: #57606a;
+}
+
+.view-toggle button + button {
+  border-left: 1px solid #d0d7de;
+}
+
+.view-toggle button.active {
+  background: #3b82f6;
+  color: #fff;
+}
+
 #total-row {
   font-size: 13px;
   color: #57606a;
@@ -80,4 +106,43 @@ h1 {
   color: #8c959f;
   font-size: 12px;
   padding: 6px 2px;
+}
+
+#pie-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.pie-svg {
+  display: block;
+}
+
+.pie-center {
+  font-size: 14px;
+  font-weight: 600;
+  fill: #1f2328;
+}
+
+.pie-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  justify-content: center;
+}
+
+.legend-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  color: #57606a;
+}
+
+.legend-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 3px;
+  flex-shrink: 0;
 }

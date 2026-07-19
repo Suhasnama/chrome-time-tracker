@@ -9,8 +9,13 @@
       <h1>Time Tracker</h1>
       <button id="open-dashboard" title="Open dashboard">Dashboard</button>
     </header>
+    <div id="view-toggle" class="view-toggle">
+      <button id="view-list" class="active">List</button>
+      <button id="view-pie">Pie</button>
+    </div>
     <div id="total-row">Today: <strong id="total">0s</strong></div>
     <ul id="list"></ul>
+    <div id="pie-container" class="chart" hidden></div>
     <p id="empty" hidden>No time tracked yet today.</p>
     <script type="module" src="popup.js"></script>
   </body>
